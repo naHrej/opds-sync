@@ -16,8 +16,24 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        create("release") {
+            val keystoreFile = rootProject.file("opds-release.jks")
+            if (keystoreFile.exists()) {
+                storeFile = keystoreFile
+                storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "opdssync"
+                keyAlias = System.getenv("KEY_ALIAS") ?: "opds-sync"
+                keyPassword = System.getenv("KEY_PASSWORD") ?: "opdssync"
+            }
+        }
+    }
+
     buildTypes {
         release {
+            val keystoreFile = rootProject.file("opds-release.jks")
+            if (keystoreFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
